@@ -1,0 +1,31 @@
+000000                  start:
+000000 41F9 00000022    	lea matA, a0
+000006 43F9 0000002A    	lea matB, a1
+00000C 45F9 00000032    	lea matC, a2
+000012 303C 0003        	move.w #3, d0
+
+000016                  loop:
+000016 3218             	move.w (a0)+, d1
+000018 D259             	add.w (a1)+, d1
+00001A 34C1             	move.w d1, (a2)+
+00001C 51C8 FFF8        	dbra d0, loop
+
+000020 4E75             	rts
+
+000022                  matA:
+000022 00010002         	dc.w 1,2
+000026 00030004         	dc.w 3,4
+
+00002A                  matB:
+00002A 00050006         	dc.w 5,6
+00002E 00070008         	dc.w 7,8
+
+000032                  matC:
+000032  (000004)        	ds.W 4
+00003A  (000000)        	END start
+
+
+00000 Total Error(s)
+
+LOOP               00000016    MATA               00000022    MATB               0000002A
+MATC               00000032    START              00000000

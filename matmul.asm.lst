@@ -1,0 +1,76 @@
+       = 000002         ROW_SIZE equ 2
+       = 000002         ELEM_SIZE equ 2
+       = 000002         MAT_SIZE equ 2
+
+                        ; jesusiamtiredandIevenhavestarted
+
+000000                  start:
+000000 45F9 00000074    	lea matC, a2
+000006 3E3C 0000        	move.w #0, d7 ; this is the i=0 row counter
+
+00000A                  row_loop:
+00000A 3C3C 0000        	move.w #0, d6 ; and this one the column counter
+
+00000E                  col_loop:
+                        	; we aim to calculate the C_ij = A_ik B_kj
+00000E 243C 00000000    	move.l #0, d2 ; accum
+000014 3A3C 0000        	move.w #0, d5 ; k=0 (notice the pattern in move.w and the name of d7,d6,d5...
+
+                        ; now the pain starts
+
+000018                  k_loop:
+                        	; for A_ik
+                        	; notice here we want to get the offset (i * ROW_SIZE + k) * ELEM_SIZE the tensor
+000018 3007             	move.w d7, d0
+00001A C1FC 0002        	muls #ROW_SIZE, d0
+00001E D045             	add.w d5, d0
+000020 C1FC 0002        	muls #ELEM_SIZE, d0 ; notice everything we have done here is to set d0 for the tensor size of a matrix
+000024 41F9 00000064    	lea matA, a0
+00002A 3230 0000        	move.w 0(a0,d0.w), d1 ; we're paossing d1 = A_ik
+
+                        	; the same for B_kj
+00002E 3005             	move.w  d5, d0
+000030 C1FC 0002                muls    #ROW_SIZE, d0
+000034 D046                     add.w   d6, d0
+000036 C1FC 0002                muls    #ELEM_SIZE, d0
+00003A 43F9 0000006C            lea     matB, a1
+000040 3631 0000                move.w  0(a1,d0.w), d3  ; d3 = B_kj
+
+                        	; d1 = A_ik B_kj
+000044 C3C3             	muls d3, d1
+000046 D481             	add.l d1, d2
+
+000048 5245             	addq.w #1, d5
+00004A BA7C 0002        	cmp.w #MAT_SIZE, d5
+00004E 6DC8             	blt k_loop
+
+000050 34C2             	move.w d2, (a2)+
+
+000052 5246             	addq.w #1, d6
+000054 BC7C 0002        	cmp.w #MAT_SIZE, d6
+000058 6DB4             	blt col_loop
+
+00005A 5247             	addq.w #1, d7
+00005C BE7C 0002        	cmp.w #MAT_SIZE, d7
+000060 6DA8             	blt row_loop
+
+000062 4E75             	rts
+
+000064                  matA:
+000064 00010002         	dc.w    1, 2
+000068 00030004                 dc.w    3, 4
+
+00006C                  matB:
+00006C 00050006         	dc.w    5, 6
+000070 00070008                 dc.w    7, 8
+
+000074                  matC:
+000074  (000004)        	ds.w    4
+00007C  (000000)                END     start
+
+00000 Total Error(s)
+
+COL_LOOP           0000000E    ELEM_SIZE          00000002 E  K_LOOP             00000018
+MATA               00000064    MATB               0000006C    MATC               00000074
+MAT_SIZE           00000002 E  ROW_LOOP           0000000A    ROW_SIZE           00000002 E
+START              00000000
